@@ -33,7 +33,7 @@ jobs:
 
       - name: Start backend and run API tests
         run: |
-          cd backend && mvn spring-boot:run > ../backend.log 2>&1 &
+          mvn -f backend/pom.xml spring-boot:run > backend.log 2>&1 &
           BACKEND_PID=$!
           for i in $(seq 1 30); do
             if curl -sf http://localhost:8080/api/orders/1 >/dev/null 2>&1 || curl -sf http://localhost:8080 >/dev/null 2>&1; then
@@ -41,7 +41,7 @@ jobs:
             fi
             sleep 2
           done
-          cd ../e2e && npx playwright test tests/api
+          cd e2e && npx playwright test tests/api
           TEST_EXIT=$?
           kill $BACKEND_PID 2>/dev/null || true
           exit $TEST_EXIT
@@ -75,7 +75,7 @@ jobs:
 
       - name: Start backend and run UI tests
         run: |
-          cd backend && mvn spring-boot:run > ../backend.log 2>&1 &
+          mvn -f backend/pom.xml spring-boot:run > backend.log 2>&1 &
           BACKEND_PID=$!
           for i in $(seq 1 30); do
             if curl -sf http://localhost:8080 >/dev/null 2>&1; then
@@ -83,7 +83,7 @@ jobs:
             fi
             sleep 2
           done
-          cd ../e2e && npx playwright test tests/ui
+          cd e2e && npx playwright test tests/ui
           TEST_EXIT=$?
           kill $BACKEND_PID 2>/dev/null || true
           exit $TEST_EXIT
@@ -94,4 +94,3 @@ jobs:
         with:
           name: playwright-report
           path: e2e/playwright-report/
-          
